@@ -22,5 +22,15 @@ resource "azurerm_private_link_service" "private_link_services" {
       subnet_id                  = nat_ip_configuration.value.subnet_id
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

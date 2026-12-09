@@ -19,6 +19,11 @@ Optional:
     - proxy_protocol_enabled
     - tags
     - visibility_subscription_ids
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -38,6 +43,12 @@ EOT
       private_ip_address         = optional(string)
       private_ip_address_version = optional(string)
       subnet_id                  = string
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
