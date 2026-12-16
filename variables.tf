@@ -70,6 +70,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.private_link_services : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.private_link_services : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -113,7 +121,7 @@ EOT
         v.visibility_subscription_ids == null || (alltrue([for x in v.visibility_subscription_ids : (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", x))) || (contains(["*"], x))]))
       )
     ])
-    error_message = "any of: must be a valid UUID; must be one of: *"
+    error_message = "any of: must be a valid UUID; must be one of: \"*\""
   }
   validation {
     condition = alltrue([
@@ -137,7 +145,23 @@ EOT
         alltrue([for item in v.nat_ip_configuration : (item.private_ip_address_version == null || (contains(["IPv4"], item.private_ip_address_version)))])
       )
     ])
-    error_message = "must be one of: IPv4"
+    error_message = "must be one of: \"IPv4\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.private_link_services : (
+        alltrue([for item in v.nat_ip_configuration : (can(regex("^(/[^/]+/[^/]+)+$", item.subnet_id)))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.private_link_services : (
+        v.load_balancer_frontend_ip_configuration_ids == null || (alltrue([for x in v.load_balancer_frontend_ip_configuration_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -147,6 +171,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 17 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
